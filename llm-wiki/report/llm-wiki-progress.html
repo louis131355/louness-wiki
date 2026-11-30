@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>LLM Wiki 建構進度與教學簡報生成報告</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm 15mm 16mm 15mm;
+    }
+
+    :root {
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-muted: #F1EFEA;
+      --ink: #1F242B;
+      --ink-muted: #5C6672;
+      --border: #E2DFD7;
+      --accent: #1E5AA8;
+      --accent-soft: #EBF2FC;
+      --teal: #1D7A6E;
+      --teal-soft: #E6F4F1;
+      --amber: #B26A00;
+      --amber-soft: #FDF3E1;
+      --crimson: #B42318;
+      --crimson-soft: #FDECEB;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+      font-size: 10pt;
+      line-height: 1.62;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .report-page {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    code {
+      font-family: 'Consolas', monospace;
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.5px 4px;
+      color: var(--ink);
+    }
+
+    h1, h2, h3 {
+      break-after: avoid;
+      page-break-after: avoid;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 8px;
+    }
+
+    ul, ol {
+      margin: 0 0 8px;
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    /* Title Banner */
+    .title-banner {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px 14px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+
+    .banner-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Consolas', 'Microsoft JhengHei', sans-serif;
+      font-size: 8.5pt;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .title-banner h1 {
+      margin: 0 0 6px;
+      font-size: 17.5pt;
+      line-height: 1.3;
+    }
+
+    .banner-sub {
+      margin: 0 0 12px;
+      font-size: 10pt;
+      color: var(--ink-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      break-inside: avoid;
+    }
+
+    .kpi-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      display: block;
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 8pt;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 13pt;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+    }
+
+    .subsection-title {
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin: 10px 0 5px;
+      color: var(--ink);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tr:nth-child(even) td {
+      background: #FCFCFA;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-block;
+      font-size: 7.8pt;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      break-inside: avoid;
+    }
+
+    .card h3 {
+      margin: 0 0 5px;
+      font-size: 9.8pt;
+    }
+
+    .card p, .card ul {
+      font-size: 9pt;
+    }
+
+    .card ul:last-child, .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Callouts */
+    .callout {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin: 8px 0 10px;
+      font-size: 9.2pt;
+      break-inside: avoid;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .callout-note {
+      background: var(--accent-soft);
+      border-color: rgba(30, 90, 168, 0.25);
+      border-left-color: var(--accent);
+    }
+
+    .callout-teal {
+      background: var(--teal-soft);
+      border-color: rgba(29, 122, 110, 0.25);
+      border-left-color: var(--teal);
+    }
+
+    .callout-amber {
+      background: var(--amber-soft);
+      border-color: rgba(178, 106, 0, 0.25);
+      border-left-color: var(--amber);
+    }
+
+    .callout p:last-child, .callout ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Diagram Box */
+    .diagram-box {
+      font-family: 'Consolas', 'Microsoft JhengHei', monospace;
+      font-size: 8.3pt;
+      line-height: 1.5;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 6px 0 10px;
+      white-space: pre-wrap;
+      break-inside: avoid;
+    }
+
+    /* Flow Step Strip */
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+      break-inside: avoid;
+    }
+
+    .step-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 8.7pt;
+      break-inside: avoid;
+    }
+
+    .step-num {
+      font-family: 'Consolas', sans-serif;
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 2px;
+    }
+
+    .step-box strong {
+      display: block;
+      font-size: 9.2pt;
+      margin-bottom: 3px;
+    }
+
+    .doc-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 7.8pt;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .page-break {
+      break-before: page;
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+  <div class="report-page">
+    <!-- Title Banner -->
+    <header class="title-banner">
+      <div class="banner-meta">
+        <span>LLM WIKI PROGRESS REPORT</span>
+        <span>日期：2026-11-23</span>
+      </div>
+      <h1>LLM Wiki 建構進度與教學簡報生成報告</h1>
+      <p class="banner-sub">AI Coding Agent 與 Harness 主題知識庫（<code>raw/</code> → <code>wiki/</code> → 12 頁教學型 HTML 簡報）</p>
+      <div class="kpi-grid">
+        <div class="kpi-pill">
+          <span class="kpi-val">8 份來源</span>
+          <span class="kpi-label"><code>raw/</code> 唯讀原始資料</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val">14 篇條目</span>
+          <span class="kpi-label">8 來源筆記 + 6 綜合概念</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val">12 頁簡報</span>
+          <span class="kpi-label"><code>slides/index.html</code> 教學版</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val">32 / 32 PASS</span>
+          <span class="kpi-label">驗證通過（峰值 445 字）</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <h2 class="section-title">一、資料怎麼取得？與 <code>raw/</code> 原始資料大綱</h2>
+
+      <h3 class="subsection-title">1.1 資料取得與選材方式</h3>
+      <p>為確保知識庫能精準支撐「安全 AI 自主開發平台」專題，資料蒐集並非隨機爬網，而是先從 <strong>Week 02 專題簡報</strong>（<em>Secure Agentic Development Platform</em>）歸納出三大技術層需求——<strong>控制層（Agent &amp; Coding Harness）</strong>、<strong>執行層（沙盒與 Kubernetes 隔離）</strong>、<strong>交付治理層（Zero Trust、OPA 與 DevSecOps）</strong>，再據此檢索並驗證 7 篇一線官方工程文章與資安標準，連同專題簡報共 8 份資料，統一存成不可修改的 <code>llm-wiki/raw/</code> 原始素材區。</p>
+
+      <h3 class="subsection-title">1.2 <code>raw/</code> 原始資料一覽表（標題翻譯與角色定位）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>原始檔名（<code>llm-wiki/raw/</code>）</th>
+            <th>標題翻譯（原文標題）</th>
+            <th>來源機構</th>
+            <th>對應層級</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01-anthropic-building-effective-agents.md</code></td>
+            <td>打造有效的 AI 代理人（<em>Building effective agents</em>）</td>
+            <td>Anthropic</td>
+            <td><span class="badge badge-accent">Agent 基礎</span></td>
+          </tr>
+          <tr>
+            <td><code>02-anthropic-effective-harnesses.md</code></td>
+            <td>長時運行代理人的有效 Harness 設計（<em>Effective harnesses for long-running agents</em>）</td>
+            <td>Anthropic</td>
+            <td><span class="badge badge-accent">長任務記憶</span></td>
+          </tr>
+          <tr>
+            <td><code>03-openai-harness-engineering.md</code></td>
+            <td>Harness 工程：在 Agent 優先世界運用 Codex（<em>Harness engineering: leveraging Codex in an agent-first world</em>）</td>
+            <td>OpenAI</td>
+            <td><span class="badge badge-accent">Harness 方法論</span></td>
+          </tr>
+          <tr>
+            <td><code>04-fowler-harness-engineering.md</code></td>
+            <td>給 Coding Agent 使用者的 Harness 工程（<em>Harness engineering for coding agent users</em>）</td>
+            <td>Martin Fowler</td>
+            <td><span class="badge badge-accent">Guides / Sensors</span></td>
+          </tr>
+          <tr>
+            <td><code>05-anthropic-claude-code-sandboxing.md</code></td>
+            <td>透過沙盒隔離讓 Claude Code 更安全（<em>Making Claude Code safer with sandboxing</em>）</td>
+            <td>Anthropic</td>
+            <td><span class="badge badge-teal">雙重沙盒隔離</span></td>
+          </tr>
+          <tr>
+            <td><code>06-k8s-agent-sandbox.md</code></td>
+            <td>使用 Agent Sandbox 在 Kubernetes 運行代理人（<em>Running Agents on Kubernetes with Agent Sandbox</em>）</td>
+            <td>Kubernetes Blog</td>
+            <td><span class="badge badge-teal">K8s 執行層</span></td>
+          </tr>
+          <tr>
+            <td><code>07-owasp-ai-agent-security.md</code></td>
+            <td>AI 代理人安全防禦速查表（<em>AI Agent Security Cheat Sheet</em>）</td>
+            <td>OWASP</td>
+            <td><span class="badge badge-amber">Zero Trust / OPA</span></td>
+          </tr>
+          <tr>
+            <td><code>08-project-ppt-week02.md</code></td>
+            <td>安全 AI 開發平台第二週專題簡報（<em>Secure Agentic Development Platform, Week 02</em>）</td>
+            <td>專題實作簡報</td>
+            <td><span class="badge badge-amber">三層架構基準</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <h2 class="section-title">二、知識整理方式與如何查詢 Wiki</h2>
+
+      <h3 class="subsection-title">2.1 三層資料夾架構與雙層知識整理規範</h3>
+      <p>依據 <code>WIKI_SCHEMA.md</code> 的定義，專案將「原始輸入」與「編譯後知識」徹底分離為 <code>raw/</code>（唯讀原始來源）→ <code>wiki/</code>（LLM 編譯知識庫）→ <code>slides/</code>（簡報輸出）。其中 <code>wiki/</code> 內部刻意區分為兩層條目，避免淪為單純的「8 篇各自孤立的讀書摘要」：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>來源精煉層（<code>wiki/sources/src-01 ~ 08</code>）</h3>
+          <ul>
+            <li>一對一忠實濃縮每份 <code>raw/</code> 資料，保留來源 URL、作者機構與原始檔名。</li>
+            <li>只記該篇文章的核心論點，並用 <code>[[concept-slug]]</code> 指向相關概念頁。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>跨文獻概念層（<code>wiki/concepts/</code>・共 6 篇）</h3>
+          <ul>
+            <li>按主題拆出 6 篇核心概念頁，<strong>規定每篇至少綜合 2 篇以上來源</strong>（實際為 2～4 篇）。</li>
+            <li>包含初學者白話比喻、比較表格與實務邊界限制，作為簡報的直接素材庫。</li>
+          </ul>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>概念頁 Slug</th>
+            <th>核心主題</th>
+            <th>綜合來源數</th>
+            <th>關鍵知識整合說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>workflows-vs-agents</code></td>
+            <td>Workflow vs. Agent 分界</td>
+            <td>2 篇</td>
+            <td>結合 Anthropic Simplicity First 原則與專題 Agent 定位</td>
+          </tr>
+          <tr>
+            <td><code>coding-harness-architecture</code></td>
+            <td><code>Agent = Model + Harness</code></td>
+            <td>4 篇</td>
+            <td>整合雙角色記憶機制、Codex 實戰與「Harness 非安全邊界」洞察</td>
+          </tr>
+          <tr>
+            <td><code>guides-and-sensors</code></td>
+            <td>前饋引導與回饋檢查</td>
+            <td>4 篇</td>
+            <td>整併 Fowler 控制四象限、Evaluator 模式與專題驗證閉環</td>
+          </tr>
+          <tr>
+            <td><code>sandbox-and-isolation</code></td>
+            <td>雙重沙盒與隔離邊界</td>
+            <td>4 篇</td>
+            <td>說明審批疲勞、Prompt Injection、檔案＋網路雙隔離與容器限制</td>
+          </tr>
+          <tr>
+            <td><code>kubernetes-agent-execution</code></td>
+            <td>K8s 執行層與四道限制</td>
+            <td>2 篇</td>
+            <td>對映 <code>agent-sandbox</code>、gVisor/Kata、Pod Security、RBAC 與 NetworkPolicy</td>
+          </tr>
+          <tr>
+            <td><code>zero-trust-opa-devsecops</code></td>
+            <td>Zero Trust、OPA 與 CI 閘門</td>
+            <td>3 篇</td>
+            <td>整合 OWASP 短效憑證、Rego 策略攔截與 DevSecOps 修復閉環</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-title">2.2 Ingest Loop：逐篇消化與概念縫合（第 1～8 輪）</h3>
+      <p>為了讓新讀進來的資料能主動修正與豐富既有知識，Ingest 過程不一次全塞入模型，而是採用逐篇迴圈執行：</p>
+      <div class="diagram-box">[A1] 讀取 1 份 raw/*.md ─▶ [A2] 先讀 wiki/index.md（防重複建頁）
+      ─▶ [A3] 建 src-*.md ＋ 新建或回頭更新 concepts/*.md（補 [[wikilink]]）
+      ─▶ ◆ Gate 1（Lint 檢查連結與定義一致性） ─▶ [A4] 追加 wiki/log.md &amp; index.md ─▶ 下一篇</div>
+      <p>例如第 1～4 輪先建立控制層三篇概念；第 5～7 輪建立沙盒、K8s 與資安治理三篇概念；到了第 8 輪消化 Week 02 專題 PPT 時，系統並非再開一篇孤島頁，而是<strong>將 PPT Slide 05 點出的「Coding Harness 非強制安全邊界」與「容器隔離有邊界」縫合回前面已建好的 6 篇概念頁</strong>，讓理論與專題實務形成完整交叉參照。</p>
+
+      <h3 class="subsection-title">2.3 如何查詢 Wiki？（三步查詢策略）</h3>
+      <div class="callout callout-teal">
+        <div class="callout-title">知識邊界原則：編譯簡報時嚴格隔離 <code>raw/</code>，只查詢編譯後的 <code>wiki/</code></div>
+        <ol>
+          <li><strong>Step 1｜查總目錄定序（<code>wiki/index.md</code>）</strong>：先讀取概念知識地圖，取得 6 篇概念頁的依賴脈絡，決定適合初學者的由淺入深順序。</li>
+          <li><strong>Step 2｜讀概念頁取骨架（<code>wiki/concepts/*.md</code>）</strong>：按順序抽取白話比喻、對照表與核心結論，避免把長篇文章硬塞入投影片。</li>
+          <li><strong>Step 3｜循雙向連結下鑽例證（<code>wiki/sources/src-*.md</code>）</strong>：當某頁需要具體案例或實作規格（如 <code>feature_list.json</code>、Codex 百萬行實戰、Week 03 <code>kind</code> 測試目標）時，才順著 <code>[[src-*]]</code> 查閱單篇來源筆記。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <h2 class="section-title">三、教學型 HTML 簡報是怎麼生成的？</h2>
+
+      <h3 class="subsection-title">3.1 Slides Compilation Graph（由大綱左移檢核至單檔成品）</h3>
+      <p>簡報生成遵循專用技能檔 <code>skills/llm-wiki-slides/SKILL.md</code> 所定義的編譯圖，刻意把檢查點提前在生成 HTML 之前：</p>
+      <div class="step-strip">
+        <div class="step-box">
+          <div class="step-num">STEP B1</div>
+          <strong>查詢 Wiki 挑素材</strong>
+          依新手認知順序從 <code>wiki/</code> 挑出每頁對應的概念與案例 slug。
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP B2</div>
+          <strong>產出 <code>slide-plan.md</code></strong>
+          先寫逐頁大綱：教學目標、生活比喻、精簡重點與 <code>Wiki 來源</code>。
+        </div>
+        <div class="step-box">
+          <div class="step-num">GATE 2（左移）</div>
+          <strong>大綱前置審查</strong>
+          先確認 Wiki slug 真實存在、單頁字數預計不超標，再動工寫 HTML。
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP B3 &amp; GATE 3</div>
+          <strong>生成與程式驗收</strong>
+          產出單檔 <code>slides/index.html</code>，跑完 <code>verify_wiki_slides.py</code> 才交付。
+        </div>
+      </div>
+
+      <h3 class="subsection-title">3.2 HTML 技術生成規格與確定性驗證護欄</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3>前端架構與互動設計（<code>slides/index.html</code>）</h3>
+          <ul>
+            <li><strong>單檔純靜態零依賴</strong>：內嵌 CSS 與純原生 JavaScript，不使用外部框架或 <code>fetch()</code>，在本機雙擊 <code>file://</code> 與 GitHub Pages 皆可直接運行。</li>
+            <li><strong>教學導覽機能</strong>：支援鍵盤 <code>←</code> / <code>→</code> / <code>空白鍵</code> / <code>Home</code> / <code>End</code> 翻頁、<code>O</code> 鍵開啟 12 頁目錄跳頁總覽、網址 <code>#slide-N</code> 頁碼同步與頂部進度條。</li>
+            <li><strong>嚴格來源溯源</strong>：每一張 <code>&lt;section class="slide"&gt;</code> 皆帶 <code>data-wiki-sources</code> 屬性，並在投影片底部顯示對應的 Wiki 條目標籤；Slide 11 內建 3 題即時批改測驗。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>確定性護欄（<code>verify_wiki_slides.py</code>）實測</h3>
+          <ul>
+            <li><strong>知識與連結檢查</strong>：驗證 8 份 <code>raw/</code> 檔案、14 篇條目 Frontmatter、概念頁跨來源引用數（<code>&gt;= 2</code>）、全部 16 份 <code>wiki/*.md</code> 零斷裂 <code>[[wikilink]]</code>。</li>
+            <li><strong>大綱與 HTML 同步</strong>：檢查 <code>slide-plan.md</code> 與 <code>slides/index.html</code> 同為 12 頁，且每頁 <code>data-wiki-sources</code> 皆合法。</li>
+            <li><strong>教學易讀字數上限</strong>：程式自動統計每頁可見字元（一般頁上限 700 字、測驗頁 950 字），實測峰值僅 <strong>445 字</strong>，輸出結果 <strong>32 passed, 0 failed</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="section page-break">
+      <h2 class="section-title">四、為什麼決定放這些內容在 HTML 上？</h2>
+
+      <h3 class="subsection-title">4.1 針對零基礎讀者的「四階段認知階梯」（12 頁內容規劃理由）</h3>
+      <p>為了讓完全不認識 AI Agent 與 Kubernetes 的人也能從頭看懂，12 頁簡報刻意不按專題報告順序平鋪，而是依照「<strong>先有痛點 → 再懂大腦與規範 → 接著發現規則不夠安全 → 最後串起防線與閉環</strong>」四段節奏編排：</p>
+      <table>
+        <thead>
+          <tr>
+            <th class="nowrap">頁碼區間</th>
+            <th>教學階段與收錄主題</th>
+            <th>為什麼放這幾頁？（設計決策理由）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="nowrap"><strong>Slide 01–03</strong></td>
+            <td><strong>問題動機與基本分界</strong><br>聊天 vs. 改電腦、Workflow vs. Agent</td>
+            <td>新手常把 Agent 當成比較聰明的 ChatGPT。用「只動口 vs. 有電腦權限」建立風險感，再用「微波食譜 vs. 廚師試吃微調」做對照，一眼分清何時該用固定流程、何時才用 Agent。</td>
+          </tr>
+          <tr>
+            <td class="nowrap"><strong>Slide 04–06</strong></td>
+            <td><strong>Harness 核心機制</strong><br>公式、雙階段記憶、Guides vs. Sensors</td>
+            <td>直接給出 <code>Agent = Model + Harness</code>，並解釋長任務為什麼會失憶（過度野心／過早宣告勝利）；最後用「作業圖卡（Guides）＋雷射量測儀（Sensors）」說明為何光寫規範沒有自動檢查仍會失效。</td>
+          </tr>
+          <tr>
+            <td class="nowrap"><strong>Slide 07–09</strong></td>
+            <td><strong>安全轉折與三道防線</strong><br>雙重沙盒、K8s 隔間、Zero Trust / OPA / CI</td>
+            <td>這是整份簡報的關鍵轉折：先破除「寫好規則就安全」的迷思（Harness 非強制邊界），才帶出檔案＋網路雙重隔離；接著把艱澀的 K8s 轉譯為「智慧大樓門禁與管線管理」，最後補齊 OPA 與獨立 CI 審查閉環。</td>
+          </tr>
+          <tr>
+            <td class="nowrap"><strong>Slide 10–12</strong></td>
+            <td><strong>全景整合與自我驗收</strong><br>三層架構圖、3 題互動測驗、生成 Loop</td>
+            <td>Slide 10 用單張架構圖把前 9 頁串回專題的受控修復閉環與 Week 03 <code>kind</code> 起步點；Slide 11 用 3 題即時測驗檢核最易混淆的三大觀念；Slide 12 則展示簡報本身如何由這套 LLM Wiki Loop 產出，前後呼應。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-title">4.2 減法取捨：刻意「不放」進 HTML 簡報的內容</h3>
+      <div class="callout callout-note">
+        <div class="callout-title">簡報負責「建立心智模型」，詳細規格留給 Wiki 承載</div>
+        <ul>
+          <li><strong>不放長篇原始文字與密密麻麻的技術表格</strong>：將單頁控制在 450 字以內，改用雙欄對比卡、生活比喻與 ASCII 三層流程圖呈現，避免閱讀疲勞。</li>
+          <li><strong>不展開完整 YAML / Rego 程式碼細節</strong>：初學者第一輪只需要知道「Pod Security 擋高權限、OPA 在工具執行前做 Allow/Deny 攔截」即可，避免被技術語法勸退。</li>
+          <li><strong>透過頁尾來源徽章取代硬塞細節</strong>：每一頁底部列出 <code>data-wiki-sources</code> 標籤，確保所有精簡後的觀點都能一比一追回 <code>llm-wiki/wiki/</code> 的完整出處。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="section">
+      <h2 class="section-title">五、實作反思與流程演進（Graph v1 → v2）</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. 最容易出錯的節點</h3>
+          <p><strong>Ingest 連結命名與簡報爆字</strong>：多篇交叉更新時易出現引用誤差（實測寫 <code>wiki/log.md</code> 時曾誤將總目錄標成 <code>[[wiki-index]]</code> 並隨即修正）；且面對 8 份高密度文獻，若直接生 HTML 很容易塞入過多技術細節。</p>
+        </div>
+        <div class="card">
+          <h3>2. 把檢查往前移（Shift-Left）</h3>
+          <p>原本內容引用與字數檢查都在 HTML 完成後的 <strong>Gate 3</strong>；改版後將「<code>Wiki 來源</code> slug 合法性」與「字數上限控管」提前左移至 <code>slide-plan.md</code> 的 <strong>Gate 2</strong>，先審大綱再生成網頁。</p>
+        </div>
+        <div class="card">
+          <h3>3. Graph v2 的實測成效</h3>
+          <p>因前置大綱已鎖住每頁素材來源與字數預算，後續生成 12 頁 HTML 一次通過 <code>verify_wiki_slides.py</code> 全部 <strong>32 項檢查（0 failed）</strong>，單頁最高僅 445 字元，完全免去重寫排版返工。</p>
+        </div>
+      </div>
+
+      <footer class="doc-footer">
+        <span class="nowrap">產出：<code>llm-wiki/slides/index.html</code> ・ <code>llm-wiki/wiki/index.md</code></span>
+        <span class="nowrap">驗證：<code>python llm-wiki/scripts/verify_wiki_slides.py</code>（32/32 PASS）</span>
+      </footer>
+    </section>
+  </div>
+</body>
+</html>

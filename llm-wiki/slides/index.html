@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Coding Agent 與 Harness 入門｜Louness LLM Wiki 教學簡報</title>
+  <meta name="description" content="以 Louness LLM Wiki 作為唯一知識來源編譯而成的初學者教學 HTML 簡報，介紹 Agent、Harness、雙重沙盒、Kubernetes 執行層與 DevSecOps 閉環。">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-muted: #F1EFEA;
+      --ink: #1F242B;
+      --ink-muted: #5C6672;
+      --border: #E2DFD7;
+      --accent: #1E5AA8;
+      --accent-soft: #EBF2FC;
+      --teal: #1D7A6E;
+      --teal-soft: #E6F4F1;
+      --amber: #B26A00;
+      --amber-soft: #FDF3E1;
+      --crimson: #B42318;
+      --crimson-soft: #FDECEB;
+
+      --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(31, 36, 43, 0.05);
+      --shadow-md: 0 12px 32px rgba(31, 36, 43, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08em 0.36em;
+    }
+
+    /* Top Toolbar */
+    .deck-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(30, 90, 168, 0.22);
+    }
+
+    .pill-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: rgba(29, 122, 110, 0.22);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(178, 106, 0, 0.22);
+    }
+
+    .pill-crimson {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border-color: rgba(180, 35, 24, 0.22);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .nav-btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: rgba(30, 90, 168, 0.35);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--surface-muted);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 8.33%;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
+
+    /* Stage */
+    .deck-stage {
+      max-width: 1120px;
+      margin: 24px auto 32px;
+      padding: 0 20px;
+    }
+
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 36px 44px 28px;
+      min-height: 590px;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slide-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .slide h1 {
+      margin: 0;
+      font-size: 2.15rem;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+    }
+
+    .slide h2 {
+      margin: 0;
+      font-size: 1.68rem;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+
+    .slide h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .slide p {
+      margin: 0;
+    }
+
+    .analogy-banner {
+      background: var(--accent-soft);
+      border: 1px solid rgba(30, 90, 168, 0.22);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.98rem;
+    }
+
+    .callout-box {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      background: var(--teal-soft);
+      padding: 12px 16px;
+      font-size: 0.95rem;
+    }
+
+    .callout-warn {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(178, 106, 0, 0.25);
+    }
+
+    .callout-rule {
+      border-left-color: var(--crimson);
+      background: var(--crimson-soft);
+      border-color: rgba(180, 35, 24, 0.25);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-white {
+      background: var(--surface);
+    }
+
+    .card ul, .slide ul, .slide ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .slide li {
+      margin-bottom: 6px;
+    }
+
+    .formula-box {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table.slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    table.slide-table th,
+    table.slide-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.slide-table th {
+      background: var(--surface-muted);
+      font-weight: 600;
+    }
+
+    table.slide-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .diagram-box {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Slide Footer Citations */
+    .slide-sources {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .source-tag {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 7px;
+      color: var(--ink-muted);
+    }
+
+    /* Quiz Styling */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quiz-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .quiz-feedback {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      min-height: 36px;
+    }
+
+    .quiz-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+
+    /* Overview Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(31, 36, 43, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .overview-modal[hidden] {
+      display: none;
+    }
+
+    .overview-panel {
+      width: 100%;
+      max-width: 960px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .overview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .overview-item {
+      text-align: left;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+
+    .overview-item:hover,
+    .overview-item.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .overview-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .slide {
+        padding: 24px 20px;
+        min-height: auto;
+      }
+
+      .grid-2, .grid-3, .grid-4, .quiz-grid, .overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .slide h1 {
+        font-size: 1.65rem;
+      }
+
+      .slide h2 {
+        font-size: 1.38rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-brand">
+        <span>Louness</span>
+        <span class="pill pill-accent">LLM WIKI 教學簡報</span>
+      </div>
+      <div class="toolbar-controls">
+        <button id="btn-overview" class="nav-btn" type="button">目錄 (O)</button>
+        <button id="btn-prev" class="nav-btn" type="button">← 上一頁</button>
+        <span id="slide-counter" class="slide-counter">01 / 12</span>
+        <button id="btn-next" class="nav-btn" type="button">下一頁 →</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+  </header>
+
+  <main class="deck-stage" aria-live="polite">
+    <!-- Slide 01 -->
+    <section class="slide is-active" data-slide="1" data-title="封面與學習地圖" data-wiki-sources="workflows-vs-agents,coding-harness-architecture,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 01</span>
+          <span>給零基礎讀者的入門指南・基於 8 份文獻之 LLM Wiki 編譯</span>
+        </div>
+        <h1>AI Coding Agent 與 Harness 入門：<br>如何安全地讓 AI 幫你寫程式？</h1>
+        <div class="analogy-banner">
+          <strong>一句話破題：</strong>把會自己打開電腦寫程式的 AI，想成一位聰明但剛入職的新手工程師——要讓他不搞砸專案，靠的不是口頭叮嚀，而是<strong>工作規範、隔離工位與獨立驗收站</strong>。
+        </div>
+        <div class="grid-4">
+          <div class="card">
+            <span class="pill pill-accent">01 認識本體</span>
+            <h3>Agent 是什麼？</h3>
+            <p>跟一般聊天 AI 和固定腳本有什麼差別？</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">02 駕馭大腦</span>
+            <h3>Harness 是什麼？</h3>
+            <p>怎麼靠規則與記憶避免 AI 半途失憶或跑偏？</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-amber">03 安全隔離</span>
+            <h3>為什麼要沙盒 / K8s？</h3>
+            <p>規則防不住誤操作與注入攻擊，環境隔離怎麼做？</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-crimson">04 獨立驗收</span>
+            <h3>怎麼放心交付？</h3>
+            <p>OPA 政策攔截、DevSecOps 與自動修復閉環。</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">workflows-vs-agents</span>
+          <span class="source-tag">coding-harness-architecture</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>操作提示：鍵盤 ← / → 或空白鍵翻頁</span>
+      </footer>
+    </section>
+
+    <!-- Slide 02 -->
+    <section class="slide" data-slide="2" data-title="問題起點：AI 從聊天變成自己改程式" data-wiki-sources="workflows-vs-agents,sandbox-and-isolation,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 02</span>
+          <span>問題起點</span>
+        </div>
+        <h2>當 AI 從「聊天回答」變成「自己執行指令改程式」</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-teal">以前的聊天機器人</span>
+            <h3>只動口、不動手</h3>
+            <ul>
+              <li>你問問題、它回文字，由人類自己決定要不要複製貼上。</li>
+              <li>最壞情況：給你一段跑不動的範例程式或幻覺回答。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="pill pill-crimson">現在的 AI Coding Agent</span>
+            <h3>直接擁有電腦操作權</h3>
+            <ul>
+              <li>能自己讀整個資料夾、修改程式碼、安裝套件與執行 <code>bash</code>。</li>
+              <li>最壞情況：誤下刪除指令、外洩 SSH 金鑰，或被文件裡的隱藏惡意字句劫持。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout-box callout-warn">
+          <strong>專題核心目標（Secure Agentic Development Platform）：</strong>把安全控制直接做進「開發環境」與「交付流程」，建立<strong>可控、可驗證、可追溯</strong>的自主開發循環，而不是等網站壞了才補救。
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">workflows-vs-agents</span>
+          <span class="source-tag">sandbox-and-isolation</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>02 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 03 -->
+    <section class="slide" data-slide="3" data-title="Workflow（照食譜）vs. Agent（自主迴圈）" data-wiki-sources="workflows-vs-agents,src-01-building-effective-agents">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 03</span>
+          <span>核心分界</span>
+        </div>
+        <h2>先分清楚：Workflow（照食譜）vs. Agent（自主迴圈）</h2>
+        <div class="analogy-banner">
+          <strong>生活比喻：</strong><code>Workflow</code> 像照固定步驟微波加熱餐點；<code>Agent</code> 像廚師親自下廚——試吃發現太淡就補鹽、火太旺就轉小火，直到達標才出菜。
+        </div>
+        <div class="table-wrap">
+          <table class="slide-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>Workflow（固定工作流程）</th>
+                <th>Agent（自主代理人）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>誰決定下一步？</strong></td>
+                <td>工程師事先寫死的程式順序</td>
+                <td>AI 依據工具與測試結果動態決定</td>
+              </tr>
+              <tr>
+                <td><strong>穩定度與成本</strong></td>
+                <td>高度可預測、成本較低、好除錯</td>
+                <td>彈性極高，但結果可能不穩、耗時較多</td>
+              </tr>
+              <tr>
+                <td><strong>何時使用？</strong></td>
+                <td>步驟固定明確（先遵守 Simplicity First）</td>
+                <td>修 Bug、跨多檔開發等無法預知步驟的任務</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">workflows-vs-agents</span>
+          <span class="source-tag">src-01-building-effective-agents</span>
+        </div>
+        <span>03 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 04 -->
+    <section class="slide" data-slide="4" data-title="核心公式：Agent = Model + Harness" data-wiki-sources="coding-harness-architecture,src-03-openai-harness-engineering">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 04</span>
+          <span>認識 Harness</span>
+        </div>
+        <h2>核心公式：為什麼重點不只是「寫更好的 Prompt」？</h2>
+        <div class="formula-box">Agent = Model（推理大腦） + Harness（外圍系統與護欄）</div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-accent">生活比喻</span>
+            <h3>大腦需要整座辦公室</h3>
+            <p>就算請到記憶力最好的天才（Model），如果沒有辦公桌、SOP 手冊、工具箱與品管儀器，一樣會做錯事。那套包住模型的整個工作環境就叫 <strong>Harness</strong>。</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">OpenAI Codex 實戰心得</span>
+            <h3>Humans Steer, Agents Execute</h3>
+            <p>工程師零手寫程式碼完成百萬行產品後發現：Agent 一直犯錯時，把 Prompt 寫更長通常無效；應該<strong>升級 Harness</strong>（補上 <code>AGENTS.md</code> 與自動檢查）。</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">coding-harness-architecture</span>
+          <span class="source-tag">src-03-openai-harness-engineering</span>
+        </div>
+        <span>04 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 05 -->
+    <section class="slide" data-slide="5" data-title="長任務解方：Initializer + Coding Agent" data-wiki-sources="coding-harness-architecture,src-02-effective-harnesses">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 05</span>
+          <span>Harness 記憶機制</span>
+        </div>
+        <h2>長任務為何常翻車？靠雙階段分工與交接本解救失憶</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-crimson">沒有 Harness 的兩大翻車現場</span>
+            <ul>
+              <li><strong>過度野心</strong>：想一輪做完所有功能，對話塞爆後程式爛在半路。</li>
+              <li><strong>過早宣告勝利</strong>：看到有幾支檔案就以為大功告成，提前停工。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">Anthropic 雙角色 + 外部交接本</span>
+            <ul>
+              <li><strong>Initializer Agent</strong>：首輪開出架構、<code>init.sh</code> 與清單。</li>
+              <li><strong>Coding Agent</strong>：每輪只挑 1 個任務做完、測試並 Commit。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout-box">
+          <strong>關鍵小技巧：</strong>狀態清單改用結構化 JSON（<code>feature_list.json</code>，每項預設 <code>"passes": false</code>）搭配只增不減的進度日誌，能防止 AI 跨會話失憶或誤改格式。
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">coding-harness-architecture</span>
+          <span class="source-tag">src-02-effective-harnesses</span>
+        </div>
+        <span>05 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 06 -->
+    <section class="slide" data-slide="6" data-title="雙控制桿：Guides（前饋）vs. Sensors（回饋）" data-wiki-sources="guides-and-sensors,src-04-fowler-harness-engineering">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 06</span>
+          <span>Harness 控制理論</span>
+        </div>
+        <h2>Harness 的雙控制桿：Guides（前饋）vs. Sensors（回饋）</h2>
+        <div class="analogy-banner">
+          <strong>工廠比喻：</strong>開工前貼在牆上的「作業指導圖卡」是 <strong>Guides</strong>；做完零件後立刻經過的「雷射尺寸檢查儀」是 <strong>Sensors</strong>。
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-accent">Guides（動手前引導）</span>
+            <h3>提高第一次就做對的機率</h3>
+            <ul>
+              <li>專案憲法 <code>AGENTS.md</code>、特定任務 <code>SKILL.md</code>。</li>
+              <li>明確的資料夾邊界、色票與型別定義。</li>
+              <li>若缺 Guides：AI 只好靠不斷報錯盲目猜答案。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">Sensors（動手後偵測）</span>
+            <h3>把模糊規則變成確定性驗收</h3>
+            <ul>
+              <li>計算型：Linter、單元測試、<code>verify.py</code> 腳本。</li>
+              <li>推論型：AI Code Review、文件除草 Agent。</li>
+              <li>若缺 Sensors：規則只是君子協定，AI 隨時可能忘記。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">guides-and-sensors</span>
+          <span class="source-tag">src-04-fowler-harness-engineering</span>
+        </div>
+        <span>06 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 07 -->
+    <section class="slide" data-slide="7" data-title="關鍵轉折：Harness 不是強制安全邊界" data-wiki-sources="sandbox-and-isolation,src-05-claude-code-sandboxing,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-amber">SLIDE 07</span>
+          <span>安全邊界轉折</span>
+        </div>
+        <h2>關鍵認知：Harness 不是強制安全邊界，為何需要雙重沙盒？</h2>
+        <div class="callout-box callout-rule">
+          <strong>專題選型重要結論（Week 02 PPT）：</strong>Coding Harness 擅長管理任務與重試，但它是<strong>「非強制安全邊界」</strong>。規定「請勿進入機房」只是告示牌，真正防禦破壞必須靠作業系統與沙盒門鎖！
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-accent">支柱 1：檔案系統隔離</span>
+            <h3>鎖住能讀寫的資料夾範圍</h3>
+            <p>將 Agent 鎖定在單一工作目錄內，嚴格封鎖本機家目錄、<code>~/.ssh</code> 金鑰與系統設定檔，縮小誤刪或惡意指令的爆炸半徑。</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">支柱 2：網路出口隔離</span>
+            <h3>預設斷網，只開白名單</h3>
+            <p>就算 Agent 遭文件中的 Prompt Injection 劫持並讀到機密，只要<strong>對外網路被切斷</strong>，資料就無法偷傳出去，同時降低人類審批疲勞。</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">sandbox-and-isolation</span>
+          <span class="source-tag">src-05-claude-code-sandboxing</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>07 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 08 -->
+    <section class="slide" data-slide="8" data-title="Kubernetes 執行層：受控隔離工作區" data-wiki-sources="kubernetes-agent-execution,src-06-k8s-agent-sandbox,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 08</span>
+          <span>Kubernetes 執行層</span>
+        </div>
+        <h2>Kubernetes 執行層：把 Agent 關進智慧大樓的受控隔間</h2>
+        <div class="analogy-banner">
+          <strong>白話理解：</strong>K8s 就像智慧大樓總管——為每個任務開出獨立隔間（Pod / Job）、發只能進單一樓層的門禁卡（RBAC），並鎖死對外網路管線（NetworkPolicy）。
+        </div>
+        <div class="table-wrap">
+          <table class="slide-table">
+            <thead>
+              <tr>
+                <th>K8s 安全機制</th>
+                <th>具體限制了什麼？</th>
+                <th>解決什麼問題？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pod Security（非 Root）</strong></td>
+                <td>強制非系統管理員身分、唯讀根目錄、丟棄特權</td>
+                <td>防止容器內取得高權限並配合 gVisor/Kata 補強共核邊界</td>
+              </tr>
+              <tr>
+                <td><strong>RBAC 最小權限</strong></td>
+                <td>限制 ServiceAccount 只能操作指定測試 Namespace</td>
+                <td>避免 Agent 跨區讀取其他服務的機密 Secret</td>
+              </tr>
+              <tr>
+                <td><strong>NetworkPolicy</strong></td>
+                <td>限制東西向連線與外部出口，封鎖雲端 Metadata</td>
+                <td>阻止橫向擴散掃描與未授權資料外傳</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">kubernetes-agent-execution</span>
+          <span class="source-tag">src-06-k8s-agent-sandbox</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>08 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 09 -->
+    <section class="slide" data-slide="9" data-title="最後防線：Zero Trust、OPA 與 DevSecOps" data-wiki-sources="zero-trust-opa-devsecops,src-07-owasp-agent-security,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 09</span>
+          <span>跨層治理與交付驗證</span>
+        </div>
+        <h2>最後防線：Zero Trust、OPA 策略與 DevSecOps 獨立驗收</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill pill-crimson">Zero Trust 原則</span>
+            <h3>預設誰都不信任</h3>
+            <p>所有 Repo 文件與工具輸出皆視為不可信資料；憑證採用短時效（Short-lived TTL）且最小授權，每次交付重新驗證。</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-amber">OPA Policy-as-Code</span>
+            <h3>執行前的程式守門員</h3>
+            <p>將安全規定寫成 Rego 規則，在 Agent 呼叫 Bash 或 MCP 前即時判斷 Allow / Deny，攔截 <code>rm -rf</code> 等高危指令。</p>
+          </div>
+          <div class="card">
+            <span class="pill pill-teal">DevSecOps Security Gate</span>
+            <h3>獨立檢驗站 + HITL</h3>
+            <p>PR 必須經過 SAST / SCA / Secrets / SBOM 掃描，關鍵或高風險修改強制人類審查核准才能合併。</p>
+          </div>
+        </div>
+        <div class="callout-box">
+          <strong>關鍵原則：</strong>檢驗權與開發權分離——AI 只能提交 Pull Request，<strong>無權修改或關閉 CI/CD 的 Security Gate</strong>。
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">zero-trust-opa-devsecops</span>
+          <span class="source-tag">src-07-owasp-agent-security</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>09 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" data-slide="10" data-title="一張圖串起全部：三層安全 AI 開發架構" data-wiki-sources="src-08-project-ppt-week02,coding-harness-architecture,kubernetes-agent-execution,zero-trust-opa-devsecops">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-teal">SLIDE 10</span>
+          <span>全景架構整合</span>
+        </div>
+        <h2>一張圖串起全部：三層安全 AI 開發與受控修復閉環</h2>
+        <pre class="diagram-box">[開發需求] ─▶ (1) Harness 控制層：任務拆解 · Context · Guides/Sensors · 回饋重試
+                    │
+                    ▼  (受 OPA 策略與最小權限管制)
+              (2) Kubernetes 執行層：隔離工作區 · 非 Root Pod Security · RBAC · NetworkPolicy
+                    │
+                    ▼  (提交 Pull Request)
+              (3) DevSecOps 交付驗證層：SAST / SCA / Secrets / SBOM + Security Gate
+                    ├── [驗證失敗] ──▶ 回報錯誤給 Harness 進入「受控修復閉環」重新驗證
+                    └── [驗證通過] ──▶ 人工審查 (HITL) 核准交付 ＋ 保留完整稽核證據</pre>
+        <div class="callout-box callout-tip">
+          <strong>Week 03 落地第一步：</strong>先用 <code>kind</code> 建立單一 K8s 測試叢集與 Namespace，驗證「不合規工作負載確實遭拒」，穩固環境邊界後再逐步串接完整 CI/CD 閉環。
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+          <span class="source-tag">coding-harness-architecture</span>
+          <span class="source-tag">kubernetes-agent-execution</span>
+          <span class="source-tag">zero-trust-opa-devsecops</span>
+        </div>
+        <span>10 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide" data-slide="11" data-title="新手快篩互動測驗（即時批改）" data-wiki-sources="workflows-vs-agents,guides-and-sensors,sandbox-and-isolation">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-teal">SLIDE 11</span>
+          <span>隨堂互動驗收</span>
+        </div>
+        <h2>新手快篩測驗：看看你掌握了幾個核心觀念？</h2>
+        <div class="quiz-bar">
+          <span id="quiz-score">目前得分：0 / 3（點選下方選項立即批改）</span>
+          <button id="quiz-reset" class="nav-btn" type="button">重設測驗</button>
+        </div>
+        <div class="quiz-grid">
+          <div class="quiz-card" data-q="1" data-answer="b" data-explain="步驟不固定、需依測試結果反覆修正的開發任務才需要 Agent 迴圈。">
+            <div class="quiz-q">Q1. 哪一種任務最適合升級使用 AI Agent？</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" type="button" data-opt="a">A. 固定格式的每日發票整理</button>
+              <button class="quiz-opt" type="button" data-opt="b">B. 跨多檔案修 Bug 並依測試修正</button>
+            </div>
+            <div class="quiz-feedback">請選擇答案</div>
+          </div>
+          <div class="quiz-card" data-q="2" data-answer="a" data-explain="verify.py 是在產出後跑確定性檢查的程式，屬於 Sensors（回饋控制）。">
+            <div class="quiz-q">Q2. 自動跑完後檢查格式與斷鏈的 verify.py 屬於什麼？</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" type="button" data-opt="a">A. 計算型 Sensors（回饋感測）</button>
+              <button class="quiz-opt" type="button" data-opt="b">B. 檔案系統隔離沙盒</button>
+            </div>
+            <div class="quiz-feedback">請選擇答案</div>
+          </div>
+          <div class="quiz-card" data-q="3" data-answer="b" data-explain="Harness 只是流程控制，防外洩與破壞仍要靠檔案＋網路雙重隔離或 K8s 沙盒。">
+            <div class="quiz-q">Q3. 已經寫好 AGENTS.md，還需要沙盒隔離嗎？</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" type="button" data-opt="a">A. 不需要，文字規則就足夠安全</button>
+              <button class="quiz-opt" type="button" data-opt="b">B. 需要，Harness 非強制安全邊界</button>
+            </div>
+            <div class="quiz-feedback">請選擇答案</div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">workflows-vs-agents</span>
+          <span class="source-tag">guides-and-sensors</span>
+          <span class="source-tag">sandbox-and-isolation</span>
+        </div>
+        <span>11 / 12</span>
+      </footer>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide" data-slide="12" data-title="總結：本簡報的 LLM Wiki 生成 Loop" data-wiki-sources="coding-harness-architecture,guides-and-sensors,src-08-project-ppt-week02">
+      <div class="slide-body">
+        <div class="slide-kicker">
+          <span class="pill pill-accent">SLIDE 12</span>
+          <span>收尾與方法論重現</span>
+        </div>
+        <h2>總結：這份簡報正是用同一套 Harness 理念做出來的</h2>
+        <pre class="diagram-box">[8 份 Raw 原始文獻] ─▶ Ingest Loop（逐篇更新 wiki/index.md 與 6 篇概念頁 + Lint）
+         │
+         ▼  (查詢 Wiki 作為唯一知識來源)
+[slides/slide-plan.md] ─▶ 前置左移檢查（確認 Wiki 引用正確 + 單頁字數不超標）
+         │
+         ▼  (依 Louness AGENTS.md 設計系統生成 HTML)
+[slides/index.html] ─▶ verify_wiki_slides.py（確定性 Sensor 驗收通過才交付）</pre>
+        <div class="grid-2">
+          <div class="card">
+            <h3>給初學者的三句帶走重點</h3>
+            <ul>
+              <li>能用簡單 Workflow 解決，就不必硬上複雜 Agent。</li>
+              <li>靠 <strong>Guides + Sensors</strong> 構成的 Harness 穩定工作品質。</li>
+              <li>真正的安全邊界靠 <strong>沙盒 / K8s + OPA + 獨立 CI 驗收</strong>。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>想深入閱讀知識庫？</h3>
+            <p>所有完整出處、比較表與 <code>[[雙向連結]]</code> 筆記皆收錄於本地 <code>llm-wiki/wiki/index.md</code>，流程圖與實測反思見 <code>llm-wiki/WORKFLOW_GRAPH.md</code>。</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-sources">
+        <div class="source-pills">
+          <span>Wiki 來源：</span>
+          <span class="source-tag">coding-harness-architecture</span>
+          <span class="source-tag">guides-and-sensors</span>
+          <span class="source-tag">src-08-project-ppt-week02</span>
+        </div>
+        <span>12 / 12</span>
+      </footer>
+    </section>
+  </main>
+
+  <div id="overview-modal" class="overview-modal" hidden role="dialog" aria-modal="true" aria-label="簡報投影片目錄總覽">
+    <div class="overview-panel">
+      <div class="overview-header">
+        <h3 style="margin:0;">簡報目錄總覽（按 O 開關・點選跳頁）</h3>
+        <button id="btn-close-overview" class="nav-btn" type="button">關閉 (Esc)</button>
+      </div>
+      <div id="overview-grid" class="overview-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const slides = Array.from(document.querySelectorAll("section.slide"));
+      const total = slides.length;
+      const counterEl = document.getElementById("slide-counter");
+      const progressEl = document.getElementById("progress-bar");
+      const prevBtn = document.getElementById("btn-prev");
+      const nextBtn = document.getElementById("btn-next");
+      const overviewBtn = document.getElementById("btn-overview");
+      const closeOverviewBtn = document.getElementById("btn-close-overview");
+      const modal = document.getElementById("overview-modal");
+      const overviewGrid = document.getElementById("overview-grid");
+
+      let currentIndex = 0;
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = slides
+          .map((slide, idx) => {
+            const title = slide.dataset.title || "Slide " + (idx + 1);
+            const activeClass = idx === currentIndex ? " is-current" : "";
+            return (
+              '<button class="overview-item' +
+              activeClass +
+              '" type="button" data-jump="' +
+              idx +
+              '">' +
+              '<div class="overview-num">SLIDE ' +
+              pad(idx + 1) +
+              "</div>" +
+              '<div class="overview-title">' +
+              title +
+              "</div>" +
+              "</button>"
+            );
+          })
+          .join("");
+      }
+
+      function showSlide(idx, updateHash) {
+        if (idx < 0) idx = 0;
+        if (idx >= total) idx = total - 1;
+        currentIndex = idx;
+
+        slides.forEach((s, i) => {
+          s.classList.toggle("is-active", i === currentIndex);
+        });
+
+        counterEl.textContent = pad(currentIndex + 1) + " / " + pad(total);
+        progressEl.style.width = (((currentIndex + 1) / total) * 100).toFixed(2) + "%";
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === total - 1;
+
+        if (updateHash !== false) {
+          history.replaceState(null, "", "#slide-" + (currentIndex + 1));
+        }
+        renderOverview();
+      }
+
+      function setOverviewOpen(open) {
+        modal.hidden = !open;
+        if (open) renderOverview();
+      }
+
+      prevBtn.addEventListener("click", () => showSlide(currentIndex - 1));
+      nextBtn.addEventListener("click", () => showSlide(currentIndex + 1));
+      overviewBtn.addEventListener("click", () => setOverviewOpen(modal.hidden));
+      closeOverviewBtn.addEventListener("click", () => setOverviewOpen(false));
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) setOverviewOpen(false);
+      });
+
+      overviewGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump]");
+        if (!btn) return;
+        showSlide(Number(btn.dataset.jump));
+        setOverviewOpen(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) {
+          setOverviewOpen(false);
+          return;
+        }
+        if (e.key.toLowerCase() === "o" && !e.ctrlKey && !e.metaKey) {
+          setOverviewOpen(modal.hidden);
+          return;
+        }
+        if (!modal.hidden) return;
+
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (e.key === " " && document.activeElement.tagName !== "BUTTON") {
+          e.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          showSlide(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          showSlide(total - 1);
+        }
+      });
+
+      /* Interactive Quiz Logic on Slide 11 */
+      const quizCards = Array.from(document.querySelectorAll(".quiz-card"));
+      const scoreEl = document.getElementById("quiz-score");
+      const resetQuizBtn = document.getElementById("quiz-reset");
+
+      function updateQuizScore() {
+        const correctCount = quizCards.filter((card) => card.dataset.solved === "true").length;
+        scoreEl.textContent = "目前得分：" + correctCount + " / " + quizCards.length + "（點選選項立即批改）";
+      }
+
+      quizCards.forEach((card) => {
+        const answer = card.dataset.answer;
+        const explain = card.dataset.explain || "";
+        const feedbackEl = card.querySelector(".quiz-feedback");
+        const options = Array.from(card.querySelectorAll(".quiz-opt"));
+
+        options.forEach((optBtn) => {
+          optBtn.addEventListener("click", () => {
+            options.forEach((b) => b.classList.remove("is-correct", "is-wrong"));
+            const chosen = optBtn.dataset.opt;
+            if (chosen === answer) {
+              optBtn.classList.add("is-correct");
+              card.dataset.solved = "true";
+              feedbackEl.textContent = "答對了！ " + explain;
+            } else {
+              optBtn.classList.add("is-wrong");
+              card.dataset.solved = "false";
+              feedbackEl.textContent = "再想想看： " + explain;
+            }
+            updateQuizScore();
+          });
+        });
+      });
+
+      if (resetQuizBtn) {
+        resetQuizBtn.addEventListener("click", () => {
+          quizCards.forEach((card) => {
+            card.dataset.solved = "false";
+            card.querySelector(".quiz-feedback").textContent = "請選擇答案";
+            card.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("is-correct", "is-wrong"));
+          });
+          updateQuizScore();
+        });
+      }
+
+      /* Initial slide from URL hash */
+      const match = window.location.hash.match(/^#slide-(\d+)$/);
+      const initialIdx = match ? Number(match[1]) - 1 : 0;
+      showSlide(initialIdx, false);
+    })();
+  </script>
+</body>
+</html>

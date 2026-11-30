@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01｜從 Agent 到 Harness：為什麼我先從 AGENTS.md 開始？｜Louness Wiki</title>
+  <meta name="description" content="記錄 Louness 專案的起點：為什麼不直接 Vibe Coding 單頁網頁，而是先建立 AGENTS.md 與三階段 Harness 演進藍圖。">
+  <link rel="stylesheet" href="../../core/style.css">
+</head>
+<body data-root="../../" data-slug="harness-blueprint">
+  <header id="wiki-header" class="wiki-header">
+    <div class="header-left">
+      <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="開啟側邊導覽列" aria-expanded="false">☰</button>
+      <a class="brand" href="../../index.html">
+        <span class="brand-name">Louness</span>
+        <span class="brand-badge">WIKI</span>
+      </a>
+    </div>
+    <div class="header-search">
+      <label class="sr-only" for="wiki-search-input">搜尋 Wiki 條目</label>
+      <input id="wiki-search-input" class="search-input" type="search" placeholder="搜尋條目、標籤或概念…（按 / 聚焦）" autocomplete="off">
+      <div id="wiki-search-results" class="search-results" hidden></div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="wiki-layout">
+    <aside id="wiki-sidebar" class="wiki-sidebar" aria-label="Wiki 知識目錄">
+      <nav id="wiki-sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main class="wiki-main">
+      <article class="wiki-article">
+        <nav class="breadcrumbs" aria-label="麵包屑導覽">
+          <a href="../../index.html">Louness 首頁</a>
+          <span aria-hidden="true">/</span>
+          <span>Lab Log</span>
+          <span aria-hidden="true">/</span>
+          <span>harness-blueprint</span>
+        </nav>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="badge badge-accent">Lab Log</span>
+            <span class="badge badge-teal">Phase 1</span>
+            <span class="badge badge-neutral">Published</span>
+          </div>
+          <h1>01｜從 Agent 到 Harness：為什麼我先從 AGENTS.md 開始？</h1>
+          <p class="lead">Vibe Coding 的重點是「把眼前這一個網頁做出來」；而 Harness Engineering 的重點是「建立一套規則與護欄，讓 AI 之後每次新增內容都能穩定複製同樣的品質」。</p>
+        </header>
+
+        <aside class="wiki-infobox" aria-label="條目資訊卡">
+          <div class="infobox-title">條目資訊（Metadata）</div>
+          <dl class="infobox-grid">
+            <dt>Slug</dt><dd><code>harness-blueprint</code></dd>
+            <dt>分類</dt><dd>Lab Log</dd>
+            <dt>階段</dt><dd>Phase 1</dd>
+            <dt>狀態</dt><dd>Published</dd>
+            <dt>更新日期</dt><dd>2026-11-23</dd>
+            <dt>Notion 同步</dt><dd><code>pending</code></dd>
+          </dl>
+          <div class="tag-list">
+            <span class="tag">#harness</span>
+            <span class="tag">#agents-md</span>
+            <span class="tag">#roadmap</span>
+            <span class="tag">#wiki</span>
+          </div>
+        </aside>
+
+        <section>
+          <h2>一、為什麼不直接做單頁網頁？</h2>
+          <p>當專案只有一頁時，怎麼寫 Prompt 都能產出漂亮的 HTML；但只要進入第 3 頁、第 10 頁，沒有規範的 AI 協作很快就會失控：</p>
+          <ul>
+            <li><strong>風格漂移</strong>：今天寫藍白極簡、明天寫暗黑賽博龐克，整個網站變成拼裝車。</li>
+            <li><strong>路徑與結構壞掉</strong>：忘記同步更新首頁目錄、檔名混用中英文、在子目錄寫錯相對路徑。</li>
+            <li><strong>誤改核心檔案</strong>：AI 好心重寫整份 CSS，結果原本能看的舊頁面一起跑版。</li>
+          </ul>
+          <p>因此，<strong>Louness</strong> 從第一天就選擇先寫一份清晰的 <code>AGENTS.md</code>，將它當成專案的憲法與生產線藍圖。關於各層級名詞的精確分工，請參考 <a class="wiki-link" href="../concept-agent-vs-skill-vs-harness/index.html">核心概念：Agent、AGENTS.md、Agent Skill 與 Harness</a>。</p>
+
+          <div class="callout callout-note">
+            <div class="callout-title">設計核心：先做可複製的軌道，再放車子上路</div>
+            <p>只要軌道（目錄結構、色票規範、正本格式與驗證腳本）固定下來，未來無論是交給哪一個 AI 模型，都能沿著同一套規則持續產出新條目。</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>二、Louness 三階段 Harness 演進路線</h2>
+          <p>為了兼顧「先完成可瀏覽的 Wiki 原型」與「一路長成真正的 Agent Harness（包含未來的 LLM Wiki Agent 與 Notion 同步）」，整個專案規劃為三個演進階段：</p>
+
+          <div class="table-wrap">
+            <table class="wiki-table">
+              <thead>
+                <tr>
+                  <th>階段</th>
+                  <th>核心目標</th>
+                  <th>關鍵產出與護欄</th>
+                  <th>目前狀態</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Phase 1</strong></td>
+                  <td>專案憲法與靜態 Wiki 護欄</td>
+                  <td><code>AGENTS.md</code>、權限分區、<code>skills/new-wiki-entry/</code>、<code>scripts/verify.py</code></td>
+                  <td><span class="badge badge-teal">進行中</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Phase 2</strong></td>
+                  <td>技能模組化與 Notion MCP 同步</td>
+                  <td>將 <code>entries/*.md</code> 同步至 Notion 資料庫，擴充專責 Skill</td>
+                  <td><span class="badge badge-neutral">規劃中</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Phase 3</strong></td>
+                  <td>自製 Agent Loop 與 LLM Wiki Agent</td>
+                  <td>最小權限工具沙盒 + 自動知識整理與雙向連結縫合</td>
+                  <td><span class="badge badge-neutral">規劃中</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>三、目前生產線架構圖</h2>
+          <p>每一篇實驗筆記都必須從純文字正本出發，最後通過確定性驗證腳本才能視為完成：</p>
+          <pre class="diagram-box">entries/&lt;slug&gt;.md  （內容正本，欄位直接對齊 Notion 資料庫）
+        │
+        ▼  [AI 依 AGENTS.md + skills/new-wiki-entry/SKILL.md 執行]
+pages/&lt;slug&gt;/index.html  +  data/wiki-index.js  +  index.html
+        │
+        ▼  [確定性護欄：Deterministic Verifier]
+python scripts/verify.py  ──(Fail)──▶  打回修正直到全數 [PASS]
+        │
+      (Pass)
+        ▼
+本機瀏覽 / GitHub Pages 發布 / Notion 同步</pre>
+        </section>
+
+        <section>
+          <h2>四、下一步實驗紀錄</h2>
+          <p>完成第一版架構藍圖後，緊接著要解決的問題是：<strong>只寫在 <code>AGENTS.md</code> 裡的文字規則，萬一 AI 在長對話中忘記怎麼辦？</strong> 權限邊界與確定性驗證腳本的實作細節，整理於 <a class="wiki-link" href="../guardrails-and-verifier/index.html">02｜把規則變成護欄：權限分區、驗證腳本與新增流程</a>。</p>
+        </section>
+
+        <section id="wiki-backlinks" class="backlinks-panel" aria-label="雙向關聯條目"></section>
+      </article>
+    </main>
+
+    <aside id="wiki-toc" class="wiki-toc" aria-label="本頁目錄">
+      <div class="toc-title">本頁目錄</div>
+      <nav id="wiki-toc-list" class="toc-list"></nav>
+    </aside>
+  </div>
+
+  <script src="../../data/wiki-index.js"></script>
+  <script src="../../core/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Louness｜Agent &amp; Harness 實驗筆記 Wiki</title>
+  <meta name="description" content="Louness 是一個以 AGENTS.md、Agent Skill 與確定性驗證護欄打造的可擴充 Agent &amp; Harness 實驗筆記 Wiki。">
+  <link rel="stylesheet" href="core/style.css">
+</head>
+<body data-root="./" data-slug="home">
+  <header id="wiki-header" class="wiki-header">
+    <div class="header-left">
+      <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="開啟側邊導覽列" aria-expanded="false">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-name">Louness</span>
+        <span class="brand-badge">WIKI</span>
+      </a>
+    </div>
+    <div class="header-search">
+      <label class="sr-only" for="wiki-search-input">搜尋 Wiki 條目</label>
+      <input id="wiki-search-input" class="search-input" type="search" placeholder="搜尋條目、標籤或概念…（按 / 聚焦）" autocomplete="off">
+      <div id="wiki-search-results" class="search-results" hidden></div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="wiki-layout is-home">
+    <aside id="wiki-sidebar" class="wiki-sidebar" aria-label="Wiki 知識目錄">
+      <nav id="wiki-sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main class="wiki-main">
+      <div class="home-container">
+        <section class="hero-panel">
+          <div class="hero-eyebrow">LOUNESS // AGENT HARNESS LAB WIKI</div>
+          <h1>從 <code>AGENTS.md</code> 開始，建構我的 Agent 與 LLM Wiki Harness</h1>
+          <p class="lead">這裡是 <strong>Louness</strong> 的個人實驗筆記 Wiki。我不只是用 Vibe Coding 做一個靜態網站，而是設計一套包含「專案憲法（<code>AGENTS.md</code>）、任務技能包（<code>skills/</code>）與確定性驗證腳本（<code>scripts/verify.py</code>）」的生產線，讓 AI 能穩定新增知識條目，並一路演進為未來的 LLM Wiki Agent 與 Notion 同步系統。</p>
+          <div class="hero-stats">
+            <span class="stat-pill">已收錄：3 篇 Wiki 條目</span>
+            <span class="stat-pill">目前階段：Phase 1 進行中</span>
+            <span class="stat-pill">任務技能：new-wiki-entry</span>
+            <span class="stat-pill">驗證護欄：verify.py 啟用中</span>
+          </div>
+        </section>
+
+        <section aria-label="Harness 演進路線圖">
+          <div class="section-heading">
+            <h2>Harness 演進路線圖</h2>
+            <span class="section-sub">由規則起手，逐步長出工具、權限沙盒與 LLM Wiki Agent</span>
+          </div>
+          <div class="roadmap-grid">
+            <article class="roadmap-card is-active">
+              <span class="badge badge-teal">Phase 1・進行中</span>
+              <h3>憲法規則 + 驗證護欄</h3>
+              <p>建立 <code>AGENTS.md</code>、權限分區、<code>entries/*.md</code> 正本結構與純 Python <code>scripts/verify.py</code> 稽核迴圈。</p>
+            </article>
+            <article class="roadmap-card">
+              <span class="badge badge-neutral">Phase 2・規劃中</span>
+              <h3>技能模組 + Notion 同步</h3>
+              <p>擴充專責 Agent Skills，透過 Notion MCP 將實驗進度同步至 Notion 資料庫，達成單一正本雙向管理。</p>
+            </article>
+            <article class="roadmap-card">
+              <span class="badge badge-neutral">Phase 3・規劃中</span>
+              <h3>自製迴圈 + LLM Wiki Agent</h3>
+              <p>實作受限工具沙盒與 Agent Loop，打造能自動歸納筆記、計算與縫合雙向連結的 LLM Wiki Agent。</p>
+            </article>
+          </div>
+        </section>
+
+        <section aria-label="Wiki 條目目錄">
+          <div class="section-heading">
+            <h2>Wiki 條目索引</h2>
+            <span id="visible-entry-count" class="section-sub">顯示 3 / 3 篇條目</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-buttons" role="group" aria-label="依分類篩選條目">
+              <button class="filter-btn is-active" type="button" data-filter="ALL">全部</button>
+              <button class="filter-btn" type="button" data-filter="Lab Log">Lab Log</button>
+              <button class="filter-btn" type="button" data-filter="Concept">Concept</button>
+              <button class="filter-btn" type="button" data-filter="Architecture">Architecture</button>
+              <button class="filter-btn" type="button" data-filter="Tooling">Tooling</button>
+            </div>
+          </div>
+
+          <div id="entry-card-grid" class="card-grid">
+            <article class="entry-card" data-category="Lab Log">
+              <div class="card-top">
+                <span class="badge badge-accent">Lab Log</span>
+                <span class="card-date">2026-11-23</span>
+              </div>
+              <h3><a href="pages/harness-blueprint/index.html">01｜從 Agent 到 Harness：為什麼我先從 AGENTS.md 開始？</a></h3>
+              <p>記錄 Louness 專案的起點：為什麼不直接 Vibe Coding 單頁網頁，而是先建立 AGENTS.md 與三階段 Harness 演進藍圖。</p>
+              <div class="card-footer">
+                <span class="badge badge-teal">Phase 1</span>
+                <span class="card-link-hint">閱讀條目 →</span>
+              </div>
+            </article>
+
+            <article class="entry-card" data-category="Concept">
+              <div class="card-top">
+                <span class="badge badge-accent">Concept</span>
+                <span class="card-date">2026-11-23</span>
+              </div>
+              <h3><a href="pages/concept-agent-vs-skill-vs-harness/index.html">核心概念：Agent、AGENTS.md、Agent Skill 與 Harness</a></h3>
+              <p>釐清 Agent、AGENTS.md、Agent Skill 與 Harness 四個層級的分工，以及軟限制、硬限制與工具來源的設計原則。</p>
+              <div class="card-footer">
+                <span class="badge badge-teal">Evergreen</span>
+                <span class="card-link-hint">閱讀條目 →</span>
+              </div>
+            </article>
+
+            <article class="entry-card" data-category="Lab Log">
+              <div class="card-top">
+                <span class="badge badge-accent">Lab Log</span>
+                <span class="card-date">2026-11-23</span>
+              </div>
+              <h3><a href="pages/guardrails-and-verifier/index.html">02｜把規則變成護欄：權限分區、驗證腳本與新增流程</a></h3>
+              <p>記錄 Louness 第一道自動化護欄的實作：權限分區設計、verify.py 檢查項目、Notion 欄位對應，以及新增頁面的完整流程。</p>
+              <div class="card-footer">
+                <span class="badge badge-teal">Phase 1</span>
+                <span class="card-link-hint">閱讀條目 →</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="callout callout-note" aria-label="AI 協作工作流說明">
+          <div class="callout-title">如何用這套規則繼續長出新頁面？</div>
+          <p>之後只要告訴 AI：「請依照 <code>AGENTS.md</code> 與 <code>skills/new-wiki-entry/SKILL.md</code> 新增一篇關於某某主題的 Wiki 條目」，AI 就會先寫入 <code>entries/&lt;slug&gt;.md</code>、產出 <code>pages/&lt;slug&gt;/index.html</code>、同步更新索引與首頁卡片，最後執行 <code>python scripts/verify.py</code> 確保零錯誤與雙向連結完整。</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="data/wiki-index.js"></script>
+  <script src="core/site.js"></script>
+</body>
+</html>

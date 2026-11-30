@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>核心概念：Agent、AGENTS.md、Agent Skill 與 Harness｜Louness Wiki</title>
+  <meta name="description" content="釐清 Agent、AGENTS.md、Agent Skill 與 Harness 四個層級的分工，以及軟限制、硬限制與工具來源的設計原則。">
+  <link rel="stylesheet" href="../../core/style.css">
+</head>
+<body data-root="../../" data-slug="concept-agent-vs-skill-vs-harness">
+  <header id="wiki-header" class="wiki-header">
+    <div class="header-left">
+      <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="開啟側邊導覽列" aria-expanded="false">☰</button>
+      <a class="brand" href="../../index.html">
+        <span class="brand-name">Louness</span>
+        <span class="brand-badge">WIKI</span>
+      </a>
+    </div>
+    <div class="header-search">
+      <label class="sr-only" for="wiki-search-input">搜尋 Wiki 條目</label>
+      <input id="wiki-search-input" class="search-input" type="search" placeholder="搜尋條目、標籤或概念…（按 / 聚焦）" autocomplete="off">
+      <div id="wiki-search-results" class="search-results" hidden></div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="wiki-layout">
+    <aside id="wiki-sidebar" class="wiki-sidebar" aria-label="Wiki 知識目錄">
+      <nav id="wiki-sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main class="wiki-main">
+      <article class="wiki-article">
+        <nav class="breadcrumbs" aria-label="麵包屑導覽">
+          <a href="../../index.html">Louness 首頁</a>
+          <span aria-hidden="true">/</span>
+          <span>Concept</span>
+          <span aria-hidden="true">/</span>
+          <span>concept-agent-vs-skill-vs-harness</span>
+        </nav>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="badge badge-accent">Concept</span>
+            <span class="badge badge-teal">Phase 1</span>
+            <span class="badge badge-teal">Evergreen</span>
+          </div>
+          <h1>核心概念：Agent、AGENTS.md、Agent Skill 與 Harness</h1>
+          <p class="lead">把 AI 開發想像成一間實驗室：Agent 是動手做事的工程師，AGENTS.md 是實驗室憲法，Agent Skill 是特定任務的標準作業手冊，而 Harness 則是包含權限門禁與自動品管儀器的整座工廠。</p>
+        </header>
+
+        <aside class="wiki-infobox" aria-label="條目資訊卡">
+          <div class="infobox-title">條目資訊（Metadata）</div>
+          <dl class="infobox-grid">
+            <dt>Slug</dt><dd><code>concept-agent-vs-skill-vs-harness</code></dd>
+            <dt>分類</dt><dd>Concept</dd>
+            <dt>階段</dt><dd>Phase 1</dd>
+            <dt>狀態</dt><dd>Evergreen</dd>
+            <dt>更新日期</dt><dd>2026-11-23</dd>
+            <dt>Notion 同步</dt><dd><code>pending</code></dd>
+          </dl>
+          <div class="tag-list">
+            <span class="tag">#agent</span>
+            <span class="tag">#skill</span>
+            <span class="tag">#harness</span>
+            <span class="tag">#permissions</span>
+            <span class="tag">#tools</span>
+          </div>
+        </aside>
+
+        <section>
+          <h2>一、四個核心層級的比較</h2>
+          <p>剛開始接觸 AI 工程化時，最常混淆的問題就是：「我現在寫的 <code>AGENTS.md</code> 算是一個 Agent 還是 Agent Skill？」以下用分工與載入機制將四者切分清楚：</p>
+
+          <div class="table-wrap">
+            <table class="wiki-table">
+              <thead>
+                <tr>
+                  <th>層級</th>
+                  <th>載入與運作方式</th>
+                  <th>主要責任</th>
+                  <th>在 Louness 中的對應</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Agent</strong></td>
+                  <td>執行「思考 → 呼叫工具 → 觀察結果」迴圈的執行實體</td>
+                  <td>理解任務目標，並依環境回饋決定下一步操作</td>
+                  <td>Antigravity / Claude Code，或 Phase 3 自寫 Python Agent</td>
+                </tr>
+                <tr>
+                  <td><strong><code>AGENTS.md</code></strong></td>
+                  <td>每次進入專案<strong>必定載入</strong>的全域記憶與憲法</td>
+                  <td>定義專案目標、目錄結構、設計系統與行為紅線</td>
+                  <td>根目錄 <code>AGENTS.md</code>（見 <a class="wiki-link" href="../harness-blueprint/index.html">藍圖紀錄</a>）</td>
+                </tr>
+                <tr>
+                  <td><strong>Agent Skill</strong></td>
+                  <td><strong>按需載入</strong>的特定任務 SOP 模組</td>
+                  <td>封裝重複工作流程、模板與細節步驟，避免憲法過長</td>
+                  <td><code>skills/new-wiki-entry/SKILL.md</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Harness</strong></td>
+                  <td>包住 Agent 的完整外殼系統</td>
+                  <td>整合規則、權限控管、狀態白板與自動化驗證迴圈</td>
+                  <td><code>AGENTS.md</code> + 權限分區 + <code>scripts/verify.py</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>二、如何限定 Agent 的權限？軟限制 vs 硬限制</h2>
+          <p>想讓未來的 <strong>LLM Wiki Agent</strong> 長期維護知識庫而不破壞網站架構，不能只靠一句「請勿修改核心樣式」，必須同時設計軟硬兩道防線：</p>
+
+          <h3>1. 軟限制（規則層）</h3>
+          <p>透過 <code>AGENTS.md</code> 明確定義權限分區，例如標註 <code>core/</code> 與 <code>scripts/</code> 為唯讀區。軟限制成本最低，但模型在上下文過長時仍可能因「好心重構」而越線。</p>
+
+          <h3>2. 硬限制（系統層）</h3>
+          <ul>
+            <li><strong>工具最小權限（Least Privilege）</strong>：在自己撰寫的 Agent Harness 中，只暴露 <code>write_entry()</code> 與 <code>run_verify()</code>，根本不提供任意刪檔或任意執行 Shell 的工具。</li>
+            <li><strong>路徑沙盒檢查</strong>：在寫檔工具程式內強制檢查目標路徑，若不在白名單目錄內直接拒絕並拋出錯誤。</li>
+            <li><strong>確定性驗證閘門</strong>：即使改動已經寫入磁碟，仍須經過確定性腳本驗證；未通過就禁止進入下一階段（詳見 <a class="wiki-link" href="../guardrails-and-verifier/index.html">權限分區與驗證腳本</a>）。</li>
+          </ul>
+
+          <div class="callout callout-rule">
+            <div class="callout-title">權限設計鐵則</div>
+            <p>Prompt 裡的限制是用來引導「合作意願」，系統層的白名單與檢查腳本才是保障「不會出事」的真正護欄。</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>三、Agent 能用的工具（Tools）從哪裡來？</h2>
+          <p>在組裝一套 Harness 時，工具來源主要分成三個層次：</p>
+          <ol>
+            <li><strong>宿主內建工具（Built-in Tools）</strong>：例如 Coding Agent 原生提供的讀檔、寫檔、文字搜尋與終端機呼叫。</li>
+            <li><strong>本地確定性腳本（Scripts as Tools）</strong>：自己用 Python 寫的檢查器或索引器（如 <code>scripts/verify.py</code>），把模糊的文字規範變成非過不可的程式邏輯。</li>
+            <li><strong>MCP Servers（Model Context Protocol）</strong>：用來連接外部系統的標準介面，例如本專案已預留透過 Notion MCP 同步 <code>entries/*.md</code> 至 Notion 資料庫。</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>四、對後續 LLM Wiki Agent 的設計啟發</h2>
+          <p>當我們把 <strong>規則（<code>AGENTS.md</code>）</strong>、<strong>技能（<code>skills/</code>）</strong> 與 <strong>品管護欄（<code>scripts/verify.py</code>）</strong> 先準備好，之後要開發專門建構與整理知識的 <strong>LLM Wiki Agent</strong> 時，Agent 只需要專注於閱讀資料、萃取概念與建立雙向連結，其餘結構安全都由 Harness 兜底。</p>
+        </section>
+
+        <section id="wiki-backlinks" class="backlinks-panel" aria-label="雙向關聯條目"></section>
+      </article>
+    </main>
+
+    <aside id="wiki-toc" class="wiki-toc" aria-label="本頁目錄">
+      <div class="toc-title">本頁目錄</div>
+      <nav id="wiki-toc-list" class="toc-list"></nav>
+    </aside>
+  </div>
+
+  <script src="../../data/wiki-index.js"></script>
+  <script src="../../core/site.js"></script>
+</body>
+</html>

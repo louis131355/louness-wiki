@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02｜把規則變成護欄：權限分區、驗證腳本與新增流程｜Louness Wiki</title>
+  <meta name="description" content="記錄 Louness 第一道自動化護欄的實作：權限分區設計、verify.py 檢查項目、Notion 欄位對應，以及新增頁面的完整流程。">
+  <link rel="stylesheet" href="../../core/style.css">
+</head>
+<body data-root="../../" data-slug="guardrails-and-verifier">
+  <header id="wiki-header" class="wiki-header">
+    <div class="header-left">
+      <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="開啟側邊導覽列" aria-expanded="false">☰</button>
+      <a class="brand" href="../../index.html">
+        <span class="brand-name">Louness</span>
+        <span class="brand-badge">WIKI</span>
+      </a>
+    </div>
+    <div class="header-search">
+      <label class="sr-only" for="wiki-search-input">搜尋 Wiki 條目</label>
+      <input id="wiki-search-input" class="search-input" type="search" placeholder="搜尋條目、標籤或概念…（按 / 聚焦）" autocomplete="off">
+      <div id="wiki-search-results" class="search-results" hidden></div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="wiki-layout">
+    <aside id="wiki-sidebar" class="wiki-sidebar" aria-label="Wiki 知識目錄">
+      <nav id="wiki-sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main class="wiki-main">
+      <article class="wiki-article">
+        <nav class="breadcrumbs" aria-label="麵包屑導覽">
+          <a href="../../index.html">Louness 首頁</a>
+          <span aria-hidden="true">/</span>
+          <span>Lab Log</span>
+          <span aria-hidden="true">/</span>
+          <span>guardrails-and-verifier</span>
+        </nav>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="badge badge-accent">Lab Log</span>
+            <span class="badge badge-teal">Phase 1</span>
+            <span class="badge badge-neutral">Published</span>
+          </div>
+          <h1>02｜把規則變成護欄：權限分區、驗證腳本與新增流程</h1>
+          <p class="lead">光靠文字提醒 AI「不要改壞版面」是不夠的；真正可靠的 Harness，必須擁有一支不帶主觀判斷的確定性驗證腳本（Deterministic Verifier）。</p>
+        </header>
+
+        <aside class="wiki-infobox" aria-label="條目資訊卡">
+          <div class="infobox-title">條目資訊（Metadata）</div>
+          <dl class="infobox-grid">
+            <dt>Slug</dt><dd><code>guardrails-and-verifier</code></dd>
+            <dt>分類</dt><dd>Lab Log</dd>
+            <dt>階段</dt><dd>Phase 1</dd>
+            <dt>狀態</dt><dd>Published</dd>
+            <dt>更新日期</dt><dd>2026-11-23</dd>
+            <dt>Notion 同步</dt><dd><code>pending</code></dd>
+          </dl>
+          <div class="tag-list">
+            <span class="tag">#guardrails</span>
+            <span class="tag">#verify-py</span>
+            <span class="tag">#notion-schema</span>
+            <span class="tag">#sop</span>
+          </div>
+        </aside>
+
+        <section>
+          <h2>一、三級權限分區設計</h2>
+          <p>呼應 <a class="wiki-link" href="../concept-agent-vs-skill-vs-harness/index.html">核心概念：Agent、AGENTS.md、Agent Skill 與 Harness</a> 所提到的軟硬限制原則，Louness 在 <code>AGENTS.md</code> 將工作目錄明確劃分為三個權限等級：</p>
+
+          <div class="table-wrap">
+            <table class="wiki-table">
+              <thead>
+                <tr>
+                  <th>權限等級</th>
+                  <th>目錄／檔案</th>
+                  <th>AI 操作邊界</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>自由新增區</strong></td>
+                  <td><code>entries/*.md</code>、<code>pages/&lt;slug&gt;/index.html</code></td>
+                  <td>可依 SOP 建立新條目與更新條目正文，slug 須為小寫 kebab-case。</td>
+                </tr>
+                <tr>
+                  <td><strong>受控更新區</strong></td>
+                  <td><code>data/wiki-index.js</code>、<code>index.html</code>、<code>NOTES.md</code>、<code>LOG.md</code></td>
+                  <td>只能依固定結構增補條目與狀態；禁止隨意刪除既有架構。</td>
+                </tr>
+                <tr>
+                  <td><strong>受保護唯讀區</strong></td>
+                  <td><code>core/style.css</code>、<code>core/site.js</code>、<code>scripts/verify.py</code></td>
+                  <td>日常新增內容時完全禁止修改，避免跨頁樣式或檢查邏輯遭到破壞。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>二、scripts/verify.py 檢查了哪些項目？</h2>
+          <p>這支純 Python 3 標準庫寫成的腳本，是整個網站的品管閘門。每次改動後執行以下指令即可完成全站稽核：</p>
+          <pre class="code-block"><code>python scripts/verify.py</code></pre>
+
+          <ul>
+            <li><strong>核心檔案檢查</strong>：確認 <code>AGENTS.md</code>、<code>NOTES.md</code>、<code>LOG.md</code>、<code>core/</code>、<code>data/wiki-index.js</code> 與 <code>skills/new-wiki-entry/SKILL.md</code> 齊備。</li>
+            <li><strong>設計系統保護檢查</strong>：確認 <code>core/style.css</code> 的核心 CSS 色票變數未被移除。</li>
+            <li><strong>Markdown 正本稽核</strong>：檢驗 <code>entries/*.md</code> 的 Frontmatter 必填欄位、<code>category</code> / <code>status</code> 允許值與日期格式。</li>
+            <li><strong>一對一對應檢查</strong>：確認每個 <code>entries/&lt;slug&gt;.md</code> 都有對應的 <code>pages/&lt;slug&gt;/index.html</code>，且不存在孤兒目錄。</li>
+            <li><strong>網頁結構與路徑檢查</strong>：解析所有 HTML 的本地 <code>href</code> 與 <code>src</code>，禁止開頭斜線 <code>/</code>，並確認目標檔案真實存在不破圖。</li>
+            <li><strong>索引同步與雙向連結驗證</strong>：確認 <code>data/wiki-index.js</code> 條目完全同步，且每個 <code>links</code> 指向的 slug 都存在。</li>
+            <li><strong>首頁卡片覆蓋率</strong>：確保首頁 <code>index.html</code> 已連結每一篇條目頁面。</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>三、為什麼 Markdown 正本要對齊 Notion 欄位？</h2>
+          <p>為了讓實驗進度同時能無痛同步到 Notion 資料庫，我們在 <code>entries/*.md</code> 的 Frontmatter 預先設計了一對一欄位對應：</p>
+
+          <div class="table-wrap">
+            <table class="wiki-table">
+              <thead>
+                <tr>
+                  <th>Markdown Frontmatter</th>
+                  <th>Notion Database 屬性</th>
+                  <th>Notion 型別</th>
+                  <th>用途說明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>title</code></td><td><code>Name</code></td><td>Title</td><td>條目主標題</td></tr>
+                <tr><td><code>category</code></td><td><code>Category</code></td><td>Select</td><td>Lab Log / Concept / Architecture / Tooling</td></tr>
+                <tr><td><code>phase</code></td><td><code>Phase</code></td><td>Select</td><td>對應 Harness 演進階段（Phase 1～3）</td></tr>
+                <tr><td><code>status</code></td><td><code>Status</code></td><td>Status / Select</td><td>知識成熟度（Seed → Evergreen / Published）</td></tr>
+                <tr><td><code>tags</code></td><td><code>Tags</code></td><td>Multi-select</td><td>跨條目主題檢索標籤</td></tr>
+                <tr><td><code>notion_sync</code></td><td><code>Page ID</code></td><td>Rich Text</td><td>紀錄 <code>pending</code> 或同步後的 Notion Page ID</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-tip">
+            <div class="callout-title">單一正本原則（Single Source of Truth）</div>
+            <p>以後只要透過 Notion MCP 讀取 <code>entries/*.md</code>，就能直接建立或更新 Notion 頁面，不必在網頁和筆記軟體之間複製貼上兩次。</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>四、實證：這套規則如何幫助 AI 新增頁面？</h2>
+          <p>本篇紀錄（<code>guardrails-and-verifier</code>）與首篇藍圖 <a class="wiki-link" href="../harness-blueprint/index.html">01｜從 Agent 到 Harness：為什麼我先從 AGENTS.md 開始？</a>，完全依照 <code>AGENTS.md</code> 與 <code>skills/new-wiki-entry/SKILL.md</code> 的五步驟產出，並通過 <code>scripts/verify.py</code> 全數檢查。當未來要擴充 Phase 2 的 LLM Wiki Agent 時，這套流程可直接作為自動化產出的標準執行軌道。</p>
+        </section>
+
+        <section id="wiki-backlinks" class="backlinks-panel" aria-label="雙向關聯條目"></section>
+      </article>
+    </main>
+
+    <aside id="wiki-toc" class="wiki-toc" aria-label="本頁目錄">
+      <div class="toc-title">本頁目錄</div>
+      <nav id="wiki-toc-list" class="toc-list"></nav>
+    </aside>
+  </div>
+
+  <script src="../../data/wiki-index.js"></script>
+  <script src="../../core/site.js"></script>
+</body>
+</html>
